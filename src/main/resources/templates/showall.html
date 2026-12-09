@@ -1,0 +1,301 @@
+<!-- 
+<p th:text="${data}"></p>
+
+ -->
+
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Records Register</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f5f4f0;
+      --bg-card: #ffffff;
+      --bg-subtle: #faf9f6;
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #8e8e93;
+      --accent: #1c1917;
+      --accent-hover: #292524;
+      --border-hairline: rgba(24, 24, 27, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      background-image: radial-gradient(rgba(24, 24, 27, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 820px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.03),
+        0 12px 32px -4px rgba(24, 24, 27, 0.07);
+      padding: 36px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .back-link {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--text-primary);
+    }
+
+    .count-pill {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header {
+      margin-bottom: 26px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .btn-enroll {
+      height: 38px;
+      padding: 0 16px;
+      background: var(--accent);
+      color: #fafaf9;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-enroll:hover {
+      background: var(--accent-hover);
+    }
+
+    .empty-state {
+      padding: 28px 20px;
+      text-align: center;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      overflow-x: auto;
+      background: var(--bg-card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+    }
+
+    thead {
+      background: var(--bg-subtle);
+    }
+
+    thead th {
+      padding: 13px 16px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    thead th.num,
+    tbody td.num {
+      text-align: right;
+    }
+
+    tbody tr {
+      transition: background-color 0.15s ease;
+    }
+
+    tbody tr:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    tbody td {
+      padding: 14px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .urno-badge {
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .candidate-name {
+      font-weight: 500;
+    }
+
+    .agg-cell {
+      font-weight: 600;
+    }
+
+    .pct-muted {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="shell">
+    <div class="top-bar">
+      <a class="back-link" href="/">&larr; Registry Home</a>
+      <span class="count-pill" th:if="${list != null}" th:text="${#lists.size(list) + ' Records'}"></span>
+    </div>
+
+    <header class="header">
+      <div>
+        <div class="eyebrow">Academic Records</div>
+        <h1 class="title">Master Student Register</h1>
+        <p class="subtitle">Complete directory of enrolled candidates and examination marks.</p>
+      </div>
+      <a class="btn-enroll" href="insert">+ Enroll Record</a>
+    </header>
+
+    <!-- Empty State -->
+    <div class="empty-state" th:if="${msg != null and !#strings.isEmpty(msg)}" th:text="${msg}"></div>
+
+    <!-- Records Table -->
+    <div class="table-wrap" th:if="${list != null and !#lists.isEmpty(list)}">
+      <table>
+        <thead>
+          <tr>
+            <th>Roll No.</th>
+            <th>Candidate Name</th>
+            <th class="num">Physics</th>
+            <th class="num">Chemistry</th>
+            <th class="num">Maths</th>
+            <th class="num">Aggregate</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="record-row" th:each="s : ${list}">
+            <td><span class="urno-badge" th:text="${s.getUrno()}"></span></td>
+            <td class="candidate-name" th:text="${s.getUname()}"></td>
+            <td class="num score-phy" th:text="${s.getUphy()}"></td>
+            <td class="num score-che" th:text="${s.getUche()}"></td>
+            <td class="num score-mat" th:text="${s.getUmaths()}"></td>
+            <td class="num agg-cell">
+              <span class="row-total"></span><span class="pct-muted row-pct"></span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.record-row').forEach(function (row) {
+        const phy = Number(row.querySelector('.score-phy').textContent) || 0;
+        const che = Number(row.querySelector('.score-che').textContent) || 0;
+        const mat = Number(row.querySelector('.score-mat').textContent) || 0;
+        const total = phy + che + mat;
+        const pct = (total / 3).toFixed(1);
+        row.querySelector('.row-total').textContent = total + ' / 300';
+        row.querySelector('.row-pct').textContent = '(' + pct + '%)';
+      });
+    })();
+  </script>
+
+</body>
+</html>

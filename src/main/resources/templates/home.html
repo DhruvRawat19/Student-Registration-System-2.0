@@ -1,0 +1,289 @@
+<!-- 
+<html>
+<body>
+<a href="pagename?page=insert">INSERT</a><br>
+<a href="pagename?page=search">SEARCH</a><br>
+<a href="pagename?page=update">UPDATE</a><br>
+<a href="pagename?page=delete">DELETE</a><br>
+<a href="showall">SHOWALL</a><br>
+</body>
+</html> -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Academic Records — Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f5f4f0;
+      --bg-card: #ffffff;
+      --bg-subtle: #faf9f6;
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #8e8e93;
+      --accent: #1c1917;
+      --border-hairline: rgba(24, 24, 27, 0.09);
+      --border-hover: rgba(24, 24, 27, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      background-image: radial-gradient(rgba(24, 24, 27, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.03),
+        0 12px 32px -4px rgba(24, 24, 27, 0.07);
+      padding: 36px;
+    }
+
+    /* Header */
+    .header {
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Action Menu List */
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .nav-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 15px 18px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .nav-card:hover {
+      background: #ffffff;
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(24, 24, 27, 0.05);
+    }
+
+    .nav-card:active {
+      transform: translateY(0);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-index {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 14px;
+      font-style: italic;
+      color: var(--text-muted);
+      width: 22px;
+    }
+
+    .nav-text h2 {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .nav-text p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .code-pill {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      background: #ffffff;
+      border: 1px solid var(--border-hairline);
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .nav-card:hover .code-pill {
+      background: var(--bg-subtle);
+    }
+
+    .arrow {
+      font-size: 15px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-card:hover .arrow {
+      transform: translateX(3px);
+      color: var(--text-primary);
+    }
+
+    /* Subtle danger tint on hover only for Delete */
+    .nav-card.danger:hover {
+      border-color: rgba(153, 27, 27, 0.35);
+    }
+
+    .nav-card.danger:hover .nav-text h2,
+    .nav-card.danger:hover .arrow {
+      color: #991b1b;
+    }
+
+    /* Divider before Directory */
+    .divider {
+      height: 1px;
+      background: var(--border-hairline);
+      margin: 4px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="shell">
+    <header class="header">
+      <div class="eyebrow">Academic Records</div>
+      <h1 class="title">Student Registry</h1>
+      <p class="subtitle">Select an operation to manage examination records.</p>
+    </header>
+
+    <nav class="nav-list">
+      <a class="nav-card" href="pagename?page=insert">
+        <div class="nav-left">
+          <span class="nav-index">01</span>
+          <div class="nav-text">
+            <h2>Enroll Record</h2>
+            <p>Register a new student and subject marks</p>
+          </div>
+        </div>
+        <div class="nav-right">
+          <span class="code-pill">Insert</span>
+          <span class="arrow">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="nav-card" href="pagename?page=search">
+        <div class="nav-left">
+          <span class="nav-index">02</span>
+          <div class="nav-text">
+            <h2>Lookup Transcript</h2>
+            <p>Retrieve marksheet by University Roll No.</p>
+          </div>
+        </div>
+        <div class="nav-right">
+          <span class="code-pill">Search</span>
+          <span class="arrow">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="nav-card" href="pagename?page=update">
+        <div class="nav-left">
+          <span class="nav-index">03</span>
+          <div class="nav-text">
+            <h2>Amend Marks</h2>
+            <p>Modify existing student details or scores</p>
+          </div>
+        </div>
+        <div class="nav-right">
+          <span class="code-pill">Update</span>
+          <span class="arrow">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="nav-card danger" href="pagename?page=delete">
+        <div class="nav-left">
+          <span class="nav-index">04</span>
+          <div class="nav-text">
+            <h2>Expunge Record</h2>
+            <p>Permanently remove a student entry</p>
+          </div>
+        </div>
+        <div class="nav-right">
+          <span class="code-pill">Delete</span>
+          <span class="arrow">&rarr;</span>
+        </div>
+      </a>
+
+      <div class="divider"></div>
+
+      <a class="nav-card" href="showall">
+        <div class="nav-left">
+          <span class="nav-index">05</span>
+          <div class="nav-text">
+            <h2>Complete Ledger</h2>
+            <p>View all registered students and aggregates</p>
+          </div>
+        </div>
+        <div class="nav-right">
+          <span class="code-pill">Show All</span>
+          <span class="arrow">&rarr;</span>
+        </div>
+      </a>
+    </nav>
+  </main>
+
+</body>
+</html>

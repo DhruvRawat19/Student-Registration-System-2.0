@@ -1,0 +1,417 @@
+<!--
+<html>
+<body>
+<form action="search" method="Get">
+ENTER URNO<input type="text" name="urno"/><br>
+<input type="submit" value="search"/>
+<p th:text="${msg}"></p>
+<div th:if="${data!=null}">
+URNO: <p th:text="${data.getUrno()}"></p>
+UNAME: <p th:text="${data.getUname()}"></p>
+UPHY: <p th:text="${data.getUphy()}"></p>
+UCHE: <p th:text="${data.getUche()}"></p>
+UMATHS: <p th:text="${data.getUmaths()}"></p>
+</div>
+</form>
+</body>
+</html>-->
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Academic Transcript Lookup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f5f4f0;
+      --bg-card: #ffffff;
+      --bg-subtle: #faf9f6;
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #8e8e93;
+      --accent: #1c1917;
+      --accent-hover: #292524;
+      --border-hairline: rgba(24, 24, 27, 0.09);
+      --border-focus: #18181b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      background-image: radial-gradient(rgba(24, 24, 27, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.03),
+        0 12px 32px -4px rgba(24, 24, 27, 0.07);
+      padding: 36px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .back-link {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--text-primary);
+    }
+
+    .header {
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .search-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      background: #ffffff;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.06);
+    }
+
+    .search-btn {
+      height: 44px;
+      padding: 0 22px;
+      background: var(--accent);
+      color: #fafaf9;
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .search-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .search-btn:active {
+      transform: scale(0.985);
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #fdf2f2;
+      border: 1px solid #f8d7da;
+      color: #991b1b;
+      font-size: 13.5px;
+      margin-bottom: 20px;
+    }
+
+    .transcript {
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-card);
+      animation: fadeSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 18px 20px;
+      gap: 16px;
+    }
+
+    .meta-item label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .meta-item span {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meta-item.right {
+      text-align: right;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      padding: 12px 20px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    thead th.num,
+    tbody td.num,
+    tfoot td.num {
+      text-align: right;
+    }
+
+    tbody td {
+      padding: 15px 20px;
+      font-size: 14.5px;
+      border-bottom: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+    }
+
+    .subject-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+    }
+
+    .code-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .score {
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+      font-size: 15px;
+    }
+
+    .score-max {
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 400;
+    }
+
+    tfoot {
+      background: var(--bg-subtle);
+    }
+
+    tfoot td {
+      padding: 15px 20px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .total-value {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 19px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="shell">
+    <div class="top-bar">
+      <a class="back-link" href="/">&larr; Registry Home</a>
+    </div>
+
+    <header class="header">
+      <div class="eyebrow">Academic Records</div>
+      <h1 class="title">Statement of Marks</h1>
+    </header>
+
+    <form class="search-form" action="search" method="get">
+      <div class="input-wrap">
+        <input
+          class="search-input"
+          type="text"
+          name="urno"
+          placeholder="Enter University Roll No."
+          required
+          autocomplete="off"
+        />
+      </div>
+      <button class="search-btn" type="submit">Retrieve</button>
+    </form>
+
+    <div class="alert" th:if="${msg != null and !#strings.isEmpty(msg)}" th:text="${msg}"></div>
+
+    <section class="transcript" th:if="${data != null}">
+      <div class="meta-grid">
+        <div class="meta-item">
+          <label>Roll Number</label>
+          <span th:text="${data.getUrno()}"></span>
+        </div>
+        <div class="meta-item right">
+          <label>Candidate Name</label>
+          <span th:text="${data.getUname()}"></span>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Course</th>
+            <th class="num">Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="subject-cell">
+                <span>Physics</span>
+                <span class="code-pill">UPHY</span>
+              </div>
+            </td>
+            <td class="num score">
+              <span th:text="${data.getUphy()}"></span><span class="score-max"> / 100</span>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="subject-cell">
+                <span>Chemistry</span>
+                <span class="code-pill">UCHE</span>
+              </div>
+            </td>
+            <td class="num score">
+              <span th:text="${data.getUche()}"></span><span class="score-max"> / 100</span>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="subject-cell">
+                <span>Mathematics</span>
+                <span class="code-pill">UMATHS</span>
+              </div>
+            </td>
+            <td class="num score">
+              <span th:text="${data.getUmaths()}"></span><span class="score-max"> / 100</span>
+            </td>
+          </tr>
+        </tbody>
+      <tfoot>
+          <tr>
+            <td>Aggregate <span id="agg-pct" style="color: var(--text-muted); font-weight: 500;"></span></td>
+            <td class="num total-value">
+              <span id="agg-total"></span><span class="score-max"> / 300</span>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <script th:inline="javascript">
+        (function () {
+          const phy = Number(/*[[${data.getUphy()}]]*/ 0);
+          const che = Number(/*[[${data.getUche()}]]*/ 0);
+          const mat = Number(/*[[${data.getUmaths()}]]*/ 0);
+          const total = phy + che + mat;
+          const pct = (total / 3).toFixed(1);
+          document.getElementById('agg-total').textContent = total;
+          document.getElementById('agg-pct').textContent = '(' + pct + '%)';
+        })();
+      </script>
+    </section>
+  </main>
+
+</body>
+</html>

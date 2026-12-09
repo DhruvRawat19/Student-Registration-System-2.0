@@ -1,0 +1,432 @@
+
+<!-- 
+<html>
+<body>
+<form action="update">
+ENTER URNO<input type="text" name="u1"><br>
+<input type="submit" value="search"/>
+</form>
+<p th:text="${msg}"></p>
+<p th:text="${status}"></p>
+<div th:if="${data!=null}">
+<form action="update">
+URNO: <input type="text" name="urno" th:value="${data.getUrno()}"><br>
+UNAME: <input type="text" name="uname" th:value="${data.getUname()}"><br>
+UPHY: <input type="text" name="uphy" th:value="${data.getUphy()}"><br>
+UCHE: <input type="text" name="uche" th:value="${data.getUche()}"><br>
+UMATHS: <input type="text" name="umaths" th:value="${data.getUmaths()}"><br>
+<input type="submit" value="update"/>
+</form>
+</div>
+</body>
+</html>
+-->
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amend Student Record</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f5f4f0;
+      --bg-card: #ffffff;
+      --bg-subtle: #faf9f6;
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #8e8e93;
+      --accent: #1c1917;
+      --accent-hover: #292524;
+      --border-hairline: rgba(24, 24, 27, 0.09);
+      --border-focus: #18181b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      background-image: radial-gradient(rgba(24, 24, 27, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.03),
+        0 12px 32px -4px rgba(24, 24, 27, 0.07);
+      padding: 36px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .back-link {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--text-primary);
+    }
+
+    .header {
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Step 1: Search Bar */
+    .search-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .search-input {
+      flex: 1;
+      height: 44px;
+      padding: 0 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      outline: none;
+      transition: all 0.2s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      background: #ffffff;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.06);
+    }
+
+    .search-btn {
+      height: 44px;
+      padding: 0 22px;
+      background: var(--accent);
+      color: #fafaf9;
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .search-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .search-btn:active {
+      transform: scale(0.985);
+    }
+
+    /* Status & Error Banners */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #fdf2f2;
+      border: 1px solid #f8d7da;
+      color: #991b1b;
+      font-size: 13.5px;
+      margin-bottom: 18px;
+    }
+
+    .status-banner {
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+      flex-shrink: 0;
+    }
+
+    /* Step 2: Edit Form */
+    .edit-card {
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 22px;
+      margin-top: 4px;
+      animation: fadeSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .form-section-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .code-pill {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .input {
+      width: 100%;
+      height: 44px;
+      padding: 0 13px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      outline: none;
+      transition: all 0.2s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .input:focus {
+      background: #ffffff;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.06);
+    }
+
+    .input[readonly] {
+      background: #f1f0ec;
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .btn-submit {
+      width: 100%;
+      height: 46px;
+      background: var(--accent);
+      color: #fafaf9;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-submit:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-submit:active {
+      transform: scale(0.985);
+    }
+
+    @media (max-width: 480px) {
+      .row-2, .row-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="shell">
+    <div class="top-bar">
+      <a class="back-link" href="/">&larr; Registry Home</a>
+    </div>
+
+    <header class="header">
+      <div class="eyebrow">Academic Records</div>
+      <h1 class="title">Amend Student Record</h1>
+      <p class="subtitle">Retrieve an existing candidate file to revise details or marks.</p>
+    </header>
+
+    <!-- Step 1: Search Roll Number (name="u1") -->
+    <form class="search-form" action="update" method="get">
+      <input
+        class="search-input"
+        type="text"
+        name="u1"
+        placeholder="Enter University Roll No."
+        required
+        autocomplete="off"
+      />
+      <button class="search-btn" type="submit">Retrieve</button>
+    </form>
+
+    <!-- Error / Status Messages (Outside data container) -->
+    <div class="alert" th:if="${msg != null and !#strings.isEmpty(msg)}" th:text="${msg}"></div>
+
+    <div class="status-banner" th:if="${status != null and !#strings.isEmpty(status)}">
+      <span class="status-dot"></span>
+      <span th:text="${status}"></span>
+    </div>
+
+    <!-- Step 2: Pre-filled Update Form -->
+    <div class="edit-card" th:if="${data != null}">
+      <form action="update" method="get">
+        <div class="form-section-label">Candidate Details</div>
+        <div class="row-2">
+          <div class="field">
+            <div class="field-header">
+              <label for="urno">Roll No.</label>
+              <span class="code-pill">URNO</span>
+            </div>
+            <input class="input" id="urno" type="text" name="urno" th:value="${data.getUrno()}" readonly />
+          </div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="uname">Full Name</label>
+              <span class="code-pill">UNAME</span>
+            </div>
+            <input class="input" id="uname" type="text" name="uname" th:value="${data.getUname()}" required autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="form-section-label">Subject Marks (Out of 100)</div>
+        <div class="row-3">
+          <div class="field">
+            <div class="field-header">
+              <label for="uphy">Physics</label>
+              <span class="code-pill">UPHY</span>
+            </div>
+            <input class="input" id="uphy" type="number" name="uphy" min="0" max="100" th:value="${data.getUphy()}" required />
+          </div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="uche">Chemistry</label>
+              <span class="code-pill">UCHE</span>
+            </div>
+            <input class="input" id="uche" type="number" name="uche" min="0" max="100" th:value="${data.getUche()}" required />
+          </div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="umaths">Maths</label>
+              <span class="code-pill">UMATHS</span>
+            </div>
+            <input class="input" id="umaths" type="number" name="umaths" min="0" max="100" th:value="${data.getUmaths()}" required />
+          </div>
+        </div>
+
+        <button class="btn-submit" type="submit">Commit Changes</button>
+      </form>
+    </div>
+  </main>
+
+</body>
+</html>
